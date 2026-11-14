@@ -1,0 +1,96 @@
+---
+import Icon from './Icon.astro';
+import { profile } from '../data/profile';
+---
+
+<section id="contact" class="section" aria-labelledby="contact-title">
+  <div class="container section-grid">
+    <div class="section-label">
+      <span aria-hidden="true">05</span>
+      <h2 id="contact-title">Contact</h2>
+    </div>
+    <div class="body">
+      <p class="line">{profile.contactLine}</p>
+      <a class="email" href={`mailto:${profile.email}`}>
+        <span>{profile.email}</span>
+        <Icon name="arrow-up-right" size={32} class="email-icon" />
+      </a>
+      <ul role="list" class="secondary">
+        {
+          [profile.linkedin, profile.github].map((link) => (
+            <li>
+              <a class="btn btn-secondary" href={link.href} rel="me noopener" target="_blank">
+                <Icon name={link === profile.linkedin ? 'linkedin' : 'github'} />
+                {link.label}
+                <span class="handle">{link.handle}</span>
+                <span class="visually-hidden">(opens in a new tab)</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </div>
+</section>
+
+<style>
+  .body {
+    display: grid;
+    gap: var(--space-xl);
+  }
+
+  .line {
+    max-width: 32ch;
+    font-size: clamp(1.25rem, 3vw, 1.75rem);
+    line-height: 1.35;
+  }
+
+  .email {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-md);
+    min-height: 2.75rem;
+    padding-block: var(--space-lg);
+    border-block: 1px solid var(--color-rule);
+    font-family: var(--font-heading);
+    font-size: clamp(1.625rem, 7vw, 4rem);
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+    text-decoration: none;
+    color: var(--color-accent);
+    transition: color var(--duration) ease;
+  }
+
+  .email span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .email:hover {
+    color: var(--color-accent-hover);
+  }
+
+  .email:hover span {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.15em;
+  }
+
+  .email :global(.email-icon) {
+    width: clamp(1.5rem, 4vw, 2.5rem);
+    height: auto;
+  }
+
+  .secondary {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-sm);
+  }
+
+  .handle {
+    font-weight: 400;
+    opacity: 0.8;
+  }
+</style>

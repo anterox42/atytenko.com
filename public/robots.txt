@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://atytenko.com/sitemap-index.xml

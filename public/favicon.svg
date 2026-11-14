@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
+  <style>
+    .tile { fill: #09090b; }
+    .mark g { fill: #fafafa; stroke: #fafafa; }
+    @media (prefers-color-scheme: dark) {
+      .tile { fill: #fafafa; }
+      .mark g { fill: #09090b; stroke: #09090b; }
+    }
+  </style>
+  <rect class="tile" width="32" height="32"/>
+  <g class="mark"><g transform="translate(5.776 21.488) scale(0.016 -0.016)" fill="#fafafa" stroke="#fafafa" stroke-width="50" stroke-linejoin="round"><path transform="translate(0 0)" d="M5 0L272 686L436 686L704 0L563 0L508 146L194 146L139 0ZM235 256L466 256L397 442Q393 452 387.5 467.5Q382 483 376 501.5Q370 520 364 539Q358 558 353 573L348 573Q342 553 333.5 527Q325 501 317 478Q309 455 304 442Z"/><path transform="translate(659 0)" d="M244 0L244 574L25 574L25 686L594 686L594 574L374 574L374 0Z"/></g></g>
+</svg>
