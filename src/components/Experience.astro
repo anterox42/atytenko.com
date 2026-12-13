@@ -1,33 +1,25 @@
 ---
+import JobArt from './JobArt.astro';
 import { profile } from '../data/profile';
 ---
 
-<section id="experience" class="section" aria-labelledby="experience-title">
-  <div class="container section-grid">
-    <div class="section-label">
-      <span aria-hidden="true">02</span>
-      <h2 id="experience-title">Experience</h2>
-    </div>
-    <ol role="list" class="jobs">
+<span id="experience" class="anchor"></span>
+<section class="panel experience" aria-labelledby="experience-title" data-panel>
+  <div class="container panel-body">
+    <h2 id="experience-title" class="title">Experience</h2>
+    <ol role="list" class="jobs" data-reveal>
       {
         profile.experience.map((job) => (
           <li class="job">
-            <div class="job-head">
-              <h3>{job.company}</h3>
-              <p class="period">{job.period}</p>
-              <p class="domain">{job.domain}</p>
+            <div class="art">
+              <JobArt name={job.art} />
             </div>
-            <div class="job-body">
-              {job.stats && (
-                <dl class="stats">
-                  {job.stats.map((stat) => (
-                    <div class="stat">
-                      <dt>{stat.label}</dt>
-                      <dd>{stat.value}</dd>
-                    </div>
-                  ))}
-                </dl>
-              )}
+            <div class="text">
+              <p class="label meta">
+                <span>{job.period}</span>
+                <span>{job.domain}</span>
+              </p>
+              <h3>{job.company}</h3>
               <ul class="points">
                 {job.points.map((point) => (
                   <li>{point}</li>
@@ -42,128 +34,66 @@ import { profile } from '../data/profile';
 </section>
 
 <style>
+  .experience {
+    background: var(--color-bg-raised);
+  }
+
   .jobs {
-    list-style: none;
-    padding: 0;
-    border-top: 1px solid var(--color-border);
+    display: grid;
+    gap: var(--space-md);
+    margin-top: var(--space-lg);
   }
 
   .job {
     display: grid;
+    grid-template-columns: 5.5rem minmax(0, 1fr);
     gap: var(--space-md);
-    padding-block: var(--space-xl);
-    border-bottom: 1px solid var(--color-border);
+    align-items: start;
+    padding: var(--space-md);
+    background: var(--color-bg);
+    border: 1px solid var(--color-border);
   }
 
-  .job:first-child {
-    padding-top: var(--space-lg);
-  }
-
-  .job-head {
+  .meta {
     display: grid;
-    grid-template-columns: 1fr auto;
-    align-items: baseline;
-    column-gap: var(--space-md);
-    row-gap: var(--space-xs);
   }
 
   h3 {
-    font-size: clamp(1.5rem, 4vw, 2.25rem);
-  }
-
-  .period {
-    font-variant-numeric: tabular-nums;
-    font-size: 0.9375rem;
-    color: var(--color-fg-muted);
-    white-space: nowrap;
-  }
-
-  .domain {
-    grid-column: 1 / -1;
-    font-size: 0.875rem;
-    font-weight: 500;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--color-fg-muted);
-  }
-
-  .job-body {
-    display: grid;
-    gap: var(--space-lg);
-  }
-
-  .stats {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    border: 1px solid var(--color-rule);
-  }
-
-  .stat {
-    display: flex;
-    flex-direction: column-reverse;
-    justify-content: flex-end;
-    gap: var(--space-xs);
-    padding: var(--space-md);
-  }
-
-  .stat + .stat {
-    border-left: 1px solid var(--color-rule);
-  }
-
-  .stat dd {
-    font-family: var(--font-heading);
-    font-size: clamp(2.75rem, 10vw, 4.5rem);
-    font-weight: 850;
-    line-height: 1;
-    letter-spacing: -0.035em;
-    color: var(--color-accent);
-  }
-
-  .stat dt {
-    font-size: 0.9375rem;
-    font-weight: 500;
-    color: var(--color-fg-muted);
+    margin-top: var(--space-xs);
+    font-size: var(--text-card-title);
   }
 
   .points {
     display: grid;
     gap: var(--space-sm);
+    margin-top: var(--space-sm);
     padding: 0;
     list-style: none;
-  }
-
-  .points li {
-    position: relative;
-    padding-left: var(--space-lg);
-    max-width: 44rem;
-  }
-
-  .points li::before {
-    content: '';
-    position: absolute;
-    left: 0;
-    top: 0.8em;
-    width: 0.625rem;
-    height: 1px;
-    background: var(--color-fg);
+    font-size: 0.9375rem;
+    line-height: 1.45;
+    color: var(--color-fg-muted);
   }
 
   @media (min-width: 768px) {
+    .jobs {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      margin-top: var(--space-xl);
+    }
+
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0 var(--space-sm);
+    }
+
+    .meta span + span::before {
+      content: '·';
+      margin-right: var(--space-sm);
+    }
+
     .job {
-      grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
-      gap: var(--space-xl);
-    }
-
-    .job-head {
-      grid-template-columns: 1fr;
-      align-content: start;
-    }
-
-    .period {
-      order: 3;
-    }
-
-    .stat {
+      grid-template-columns: 8rem minmax(0, 1fr);
+      gap: var(--space-lg);
       padding: var(--space-lg);
     }
   }

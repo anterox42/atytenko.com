@@ -16,31 +16,43 @@
 
 ### Color Palette
 
+The source of truth is `src/styles/global.css`. One theme only: dark, warm ink and paper, one orange accent.
+
 | Role | Hex | CSS Variable |
 |------|-----|--------------|
-| Primary | `#18181B` | `--color-primary` |
-| On Primary | `#FFFFFF` | `--color-on-primary` |
-| Secondary | `#3F3F46` | `--color-secondary` |
-| On Secondary | `#FFFFFF` | `--color-on-secondary` |
-| Accent/CTA | `#2563EB` | `--color-accent` |
-| On Accent/CTA | `#FFFFFF` | `--color-on-accent` |
-| Background | `#FAFAFA` | `--color-background` |
-| Foreground | `#09090B` | `--color-foreground` |
-| Card | `#FFFFFF` | `--color-card` |
-| Card Foreground | `#09090B` | `--color-card-foreground` |
-| Muted | `#E8ECF0` | `--color-muted` |
-| Muted Foreground | `#475569` | `--color-muted-foreground` |
-| Border | `#E4E4E7` | `--color-border` |
-| Destructive | `#DC2626` | `--color-destructive` |
-| On Destructive | `#FFFFFF` | `--color-on-destructive` |
-| Ring | `#18181B` | `--color-ring` |
+| Background | `#0C0C0A` | `--color-bg` |
+| Raised background | `#141310` | `--color-bg-raised` |
+| Surface | `#1B1A15` | `--color-surface` |
+| Foreground | `#F2EFE6` | `--color-fg` |
+| Muted foreground | `#A39E90` | `--color-fg-muted` |
+| Border (hairline) | `#2C2A22` | `--color-border` |
+| Accent | `#FF5A1F` | `--color-accent` |
+| On accent | `#14130F` | `--color-on-accent` |
+| Paper (portrait card) | `#F2EFE6` | `--color-paper` |
 
-**Color Notes:** Monochrome + blue accent
+**Color Notes:** No light theme and no theme toggle. The accent is for the contact sheet, icons, the hero
+frame and the hot strokes in the job drawings.
+
+### Rules of this design
+
+- Sentence case everywhere: no uppercase headings or labels.
+- Dense type scale (`--text-*` in `global.css`); a laptop screen should show a whole section.
+- No numbers or metrics in the copy unless the owner can back them.
+- Text never animates with the scroll position. Blocks reveal once; only decoration is scroll-linked.
+
+### Motion
+
+- Panels: every section is a sticky sheet; the next one slides over the previous, which sinks and dims.
+  `src/scripts/motion.ts` writes `--stick` and `--cover`, marks the nav link of the section in view and
+  adds `is-in` to `[data-reveal]` blocks once.
+- Hero: `src/components/Hero.astro` thins the letters of the name near the pointer (font weight axis) and
+  puts one tracking frame on the nearest letter. It sleeps when nothing moves.
+- Without JS and under reduced motion the page is plain flow with everything visible.
 
 ### Typography
 
 - **Heading Font:** Archivo
-- **Body Font:** Space Grotesk
+- **Body Font:** Archivo (Space Grotesk is for small uppercase labels only)
 - **Mood:** minimal, portfolio, designer, creative, clean, artistic
 - **Google Fonts:** [Archivo + Space Grotesk](https://fonts.googleapis.com/css2?family=Archivo:wght@300;400;500;600;700&family=Space+Grotesk:wght@300;400;500;600;700&display=swap)
 

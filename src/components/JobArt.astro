@@ -1,0 +1,112 @@
+---
+// Small line drawings of the kind of product each job was about. Decorative: one stroke weight,
+// one accent element each. `pathLength="1"` lets every stroke draw itself in with a single rule.
+interface Props {
+  name: 'estate' | 'forms' | 'vision' | 'finance';
+}
+
+const { name } = Astro.props;
+
+const art = {
+  // Real estate: a map with a pin and a listing card.
+  estate: `
+    <rect x="1" y="1" width="158" height="98" />
+    <path d="M1 66C38 52 62 84 104 62" />
+    <path d="M56 1C50 38 70 62 62 99" />
+    <path d="M1 28C30 34 44 20 58 22" />
+    <path class="hot" d="M80 56c-8-9-12-15-12-21a12 12 0 0 1 24 0c0 6-4 12-12 21z" />
+    <circle class="hot" cx="80" cy="35" r="4" />
+    <rect class="fill" x="110" y="12" width="40" height="76" />
+    <rect x="115" y="17" width="30" height="22" />
+    <path d="M115 48h30" />
+    <path d="M115 56h18" />
+    <rect class="hot" x="115" y="68" width="20" height="11" />`,
+  // Media CRM: a form builder, one field being dragged into place.
+  forms: `
+    <rect x="1" y="1" width="158" height="98" />
+    <path d="M44 1v98" />
+    <rect x="10" y="12" width="24" height="10" />
+    <rect x="10" y="30" width="24" height="10" />
+    <rect x="10" y="48" width="24" height="10" />
+    <path d="M56 14h24" />
+    <rect x="56" y="20" width="92" height="14" />
+    <path d="M56 44h34" />
+    <rect x="56" y="50" width="92" height="14" />
+    <rect class="hot" x="70" y="72" width="64" height="14" />
+    <path class="hot" d="M127 80l12 11-5 1-2 5z" />`,
+  // Computer vision: a video frame with a tracked subject.
+  vision: `
+    <rect x="1" y="1" width="158" height="98" />
+    <path d="M1 80h158" />
+    <path d="M12 87l7 3.5-7 3.5z" />
+    <path d="M28 90.5h120" />
+    <circle cx="70" cy="90.5" r="3" />
+    <circle cx="64" cy="30" r="9" />
+    <path d="M44 66c0-14 9-20 20-20s20 6 20 20" />
+    <circle cx="124" cy="52" r="8" />
+    <path d="M110 40h28v26h-28z" />
+    <path class="hot" d="M38 22v-9h10M90 22v-9H80M38 62v9h10M90 62v9H80" />
+    <path class="hot" d="M38 7h22" />`,
+  // Finance: a table of rows next to a small chart.
+  finance: `
+    <rect x="1" y="1" width="158" height="98" />
+    <path d="M1 20h158" />
+    <path d="M92 1v98" />
+    <path d="M10 11h22M52 11h28" />
+    <path d="M10 33h28M56 33h24" />
+    <path d="M10 48h20M60 48h20" />
+    <path d="M10 63h32M52 63h28" />
+    <path d="M10 78h24M58 78h22" />
+    <path d="M104 88V62M118 88V50M132 88V58" />
+    <path class="hot" d="M146 88V36" />
+    <path class="hot" d="M102 50l14-12 14 8 18-22" />`,
+};
+
+// Give every shape a normalised path length and its place in the draw order.
+const body = art[name]
+  .trim()
+  .split('\n')
+  .map((line, index) => line.trim().replace(/ \/>$/, ` pathLength="1" style="--i:${index}" />`))
+  .join('');
+---
+
+<svg
+  class="job-art"
+  viewBox="0 0 160 100"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.5"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  aria-hidden="true"
+  focusable="false"
+  set:html={body}
+/>
+
+<style is:global>
+  .job-art {
+    width: 100%;
+    height: auto;
+    color: var(--color-fg-muted);
+  }
+
+  .job-art .hot {
+    stroke: var(--color-accent);
+  }
+
+  .job-art .fill {
+    fill: var(--color-surface);
+  }
+
+  /* Draw in once, when the card's reveal block comes into view. */
+  .motion [data-reveal] .job-art > * {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    transition: stroke-dashoffset 900ms var(--ease-out);
+    transition-delay: calc(250ms + var(--i) * 60ms);
+  }
+
+  .motion [data-reveal].is-in .job-art > * {
+    stroke-dashoffset: 0;
+  }
+</style>

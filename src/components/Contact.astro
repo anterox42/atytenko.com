@@ -3,84 +3,90 @@ import Icon from './Icon.astro';
 import { profile } from '../data/profile';
 ---
 
-<section id="contact" class="section" aria-labelledby="contact-title">
-  <div class="container section-grid">
-    <div class="section-label">
-      <span aria-hidden="true">05</span>
-      <h2 id="contact-title">Contact</h2>
-    </div>
-    <div class="body">
-      <p class="line">{profile.contactLine}</p>
-      <a class="email" href={`mailto:${profile.email}`}>
-        <span>{profile.email}</span>
-        <Icon name="arrow-up-right" size={32} class="email-icon" />
-      </a>
-      <ul role="list" class="secondary">
-        {
-          [profile.linkedin, profile.github].map((link) => (
-            <li>
-              <a class="btn btn-secondary" href={link.href} rel="me noopener" target="_blank">
-                <Icon name={link === profile.linkedin ? 'linkedin' : 'github'} />
-                {link.label}
-                <span class="handle">{link.handle}</span>
-                <span class="visually-hidden">(opens in a new tab)</span>
-              </a>
-            </li>
-          ))
-        }
-      </ul>
-    </div>
+<span id="contact" class="anchor"></span>
+<section class="panel contact" aria-labelledby="contact-title" data-panel>
+  <div class="container panel-body" data-reveal>
+    <h2 id="contact-title" class="title">Contact</h2>
+    <p class="line">{profile.contactLine}</p>
+    <a class="email" href={`mailto:${profile.email}`}>
+      <span>{profile.email}</span>
+      <Icon name="arrow-up-right" size={32} class="email-icon" />
+    </a>
+    <ul role="list" class="secondary">
+      {
+        [profile.linkedin, profile.github].map((link) => (
+          <li>
+            <a class="btn" href={link.href} rel="me noopener" target="_blank">
+              <Icon name={link === profile.linkedin ? 'linkedin' : 'github'} />
+              {link.label}
+              <span class="handle">{link.handle}</span>
+              <span class="visually-hidden">(opens in a new tab)</span>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+    <p class="copyright">&copy; 2026 {profile.name}</p>
   </div>
 </section>
 
 <style>
-  .body {
+  /* Accent sheet; all text on it is ink. */
+  .contact {
+    --ink: var(--color-on-accent);
+    background: var(--color-accent);
+    color: var(--ink);
+  }
+
+  /* The last sheet is as tall as its content needs, not a full screen. */
+  :global(.motion) .contact {
+    min-height: 60svh;
+  }
+
+  .panel-body {
     display: grid;
-    gap: var(--space-xl);
+    gap: var(--space-lg);
+    justify-items: start;
   }
 
   .line {
-    max-width: 32ch;
-    font-size: clamp(1.25rem, 3vw, 1.75rem);
-    line-height: 1.35;
+    font-size: var(--text-statement);
+    font-weight: 500;
+    line-height: 1.3;
   }
 
   .email {
     display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-md);
-    min-height: 2.75rem;
-    padding-block: var(--space-lg);
-    border-block: 1px solid var(--color-rule);
+    align-items: flex-start;
+    gap: 0.08em;
     font-family: var(--font-heading);
-    font-size: clamp(1.625rem, 7vw, 4rem);
-    font-weight: 800;
-    line-height: 1.1;
-    letter-spacing: -0.03em;
+    font-size: clamp(1.5rem, 8.4vw, 5.5rem);
+    font-weight: 850;
+    line-height: 1;
+    letter-spacing: -0.04em;
     text-decoration: none;
-    color: var(--color-accent);
-    transition: color var(--duration) ease;
+    white-space: nowrap;
   }
 
   .email span {
-    min-width: 0;
-    overflow-wrap: anywhere;
+    background: linear-gradient(currentColor, currentColor) no-repeat left bottom / 0 0.06em;
+    transition: background-size 320ms var(--ease-out);
   }
 
-  .email:hover {
-    color: var(--color-accent-hover);
-  }
-
-  .email:hover span {
-    text-decoration: underline;
-    text-decoration-thickness: 2px;
-    text-underline-offset: 0.15em;
+  .email:hover span,
+  .email:focus-visible span {
+    background-size: 100% 0.06em;
   }
 
   .email :global(.email-icon) {
-    width: clamp(1.5rem, 4vw, 2.5rem);
-    height: auto;
+    width: 0.5em;
+    height: 0.5em;
+    stroke-width: 2;
+    transition: transform 320ms var(--ease-out);
+  }
+
+  .email:hover :global(.email-icon) {
+    transform: translate(0.08em, -0.08em);
   }
 
   .secondary {
@@ -89,8 +95,26 @@ import { profile } from '../data/profile';
     gap: var(--space-sm);
   }
 
+  .btn {
+    border-color: var(--ink);
+    color: var(--ink);
+  }
+
+  .btn:hover {
+    background: var(--ink);
+    color: var(--color-accent);
+  }
+
   .handle {
     font-weight: 400;
-    opacity: 0.8;
+  }
+
+  .copyright {
+    margin-top: var(--space-xl);
+    font-size: 0.9375rem;
+  }
+
+  :focus-visible {
+    outline-color: var(--ink);
   }
 </style>
