@@ -65,17 +65,15 @@ const jsonLdText = JSON.stringify(jsonLd).replace(/</g, '\\u003c');
     {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
 
     <script is:inline>
-      try {
-        var stored = localStorage.getItem('theme');
-        if (stored === 'light' || stored === 'dark') {
-          document.documentElement.dataset.theme = stored;
-        }
-      } catch (error) {}
+      // Motion is on unless the visitor asked for reduced motion. Set before first paint, because the
+      // class changes layout (sticky panels, entrance states).
+      if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        document.documentElement.classList.add('motion');
+      }
     </script>
 
-    <meta name="theme-color" content="#fafafa" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#09090b" media="(prefers-color-scheme: dark)" />
-    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#0c0c0a" />
+    <meta name="color-scheme" content="dark" />
 
     <link rel="preload" href={archivoLatin} as="font" type="font/woff2" crossorigin />
 
@@ -103,5 +101,8 @@ const jsonLdText = JSON.stringify(jsonLd).replace(/</g, '\\u003c');
   <body>
     <a class="skip-link" href="#main">Skip to content</a>
     <slot />
+    <script>
+      import '../scripts/motion.ts';
+    </script>
   </body>
 </html>

@@ -22,14 +22,14 @@ const grotesk = create(
 );
 
 const palette = {
-  bg: '#fafafa',
-  fg: '#09090b',
-  muted: '#52525b',
-  border: '#d4d4d8',
-  rule: '#18181b',
-  accent: '#2563eb',
-  darkBg: '#09090b',
-  darkFg: '#fafafa',
+  bg: '#0c0c0a',
+  fg: '#f2efe6',
+  muted: '#a39e90',
+  border: '#2c2a22',
+  rule: '#2c2a22',
+  accent: '#ff5a1f',
+  darkBg: '#0c0c0a',
+  darkFg: '#f2efe6',
 };
 
 // Manual kerning for the pairs that need it (fontkitten does no shaping).
@@ -74,13 +74,13 @@ function ogSvg() {
   <rect width="${width}" height="${height}" fill="${palette.bg}"/>
   <rect x="24.5" y="24.5" width="${width - 49}" height="${height - 49}" fill="none" stroke="${palette.rule}" stroke-width="1"/>
   <line x1="24" y1="112.5" x2="${width - 24}" y2="112.5" stroke="${palette.rule}" stroke-width="1"/>
-  ${textGroup(grotesk, 'ATYTENKO.COM', { x: pad, y: 80, size: 24, fill: palette.muted, tracking: 80, embolden: 30 })}
+  ${textGroup(grotesk, 'atytenko.com', { x: pad, y: 80, size: 24, fill: palette.muted, tracking: 20, embolden: 30 })}
   <rect x="${width - pad - 24}" y="56" width="24" height="24" fill="${palette.accent}"/>
   ${textGroup(archivo, 'Andrii', { x: pad - 8, y: 300, size: nameSize, fill: palette.fg, tracking: -6, embolden: 24 })}
   ${textGroup(archivo, 'Tytenko', { x: pad - 8, y: 448, size: nameSize, fill: palette.fg, tracking: -6, embolden: 24 })}
   <line x1="24" y1="510.5" x2="${width - 24}" y2="510.5" stroke="${palette.rule}" stroke-width="1"/>
   <rect x="${pad}" y="544" width="8" height="40" fill="${palette.accent}"/>
-  ${textGroup(grotesk, 'Product Engineer (frontend + AI)', { x: pad + 28, y: 576, size: 40, fill: palette.fg, embolden: 40 })}
+  ${textGroup(grotesk, 'Senior product engineer, frontend and AI', { x: pad + 28, y: 576, size: 40, fill: palette.fg, embolden: 40 })}
 </svg>`;
 }
 

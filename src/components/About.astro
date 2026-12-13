@@ -1,25 +1,180 @@
 ---
 import { profile } from '../data/profile';
+
+const [statement, ...rest] = profile.about;
+const all = profile.skills.flatMap((group) => group.items);
+// The band repeats its items so it stays full while it slides.
+const band = [...all, ...all];
 ---
 
-<section id="about" class="section" aria-labelledby="about-title">
-  <div class="container section-grid">
-    <div class="section-label">
-      <span aria-hidden="true">01</span>
-      <h2 id="about-title">About</h2>
+<span id="about" class="anchor"></span>
+<section class="panel about" aria-labelledby="about-title" data-panel>
+  <div class="panel-body">
+    <div class="container columns">
+      <div class="who" data-reveal>
+        <h2 id="about-title" class="title">About</h2>
+        <p class="statement">{statement}</p>
+        {rest.map((paragraph) => <p class="more">{paragraph}</p>)}
+        <dl class="facts">
+          <div>
+            <dt class="label">Education</dt>
+            {
+              profile.education.map((item) => (
+                <dd>
+                  <span class="primary">{item.degree}</span>
+                  <span class="secondary">
+                    {item.school}, {item.period}
+                  </span>
+                </dd>
+              ))
+            }
+          </div>
+          <div>
+            <dt class="label">Languages</dt>
+            {
+              profile.languages.map((language) => (
+                <dd>
+                  <span class="primary">{language.name}</span>
+                  <span class="secondary">{language.level}</span>
+                </dd>
+              ))
+            }
+          </div>
+        </dl>
+      </div>
+
+      <div class="skills" data-reveal>
+        <h2 class="title">Skills</h2>
+        <dl class="groups">
+          {
+            profile.skills.map((group) => (
+              <div class="group">
+                <dt class="label">{group.title}</dt>
+                <dd>
+                  <ul role="list" class="items">
+                    {group.items.map((item) => (
+                      <li>{item}</li>
+                    ))}
+                  </ul>
+                </dd>
+              </div>
+            ))
+          }
+        </dl>
+      </div>
     </div>
-    <div class="body">
-      {profile.about.map((paragraph) => <p>{paragraph}</p>)}
+
+    <!-- Decorative: the skills as one outlined line that slides with the scroll. The real list is above. -->
+    <div class="band-clip" aria-hidden="true" data-scroll="pass">
+      <p class="band">
+        {band.map((item) => <span>{item}</span>)}
+      </p>
     </div>
   </div>
 </section>
 
 <style>
-  .body {
+  .columns {
     display: grid;
+    gap: var(--space-2xl);
+  }
+
+  .who,
+  .skills {
+    display: grid;
+    gap: var(--space-md);
+    align-content: start;
+  }
+
+  .statement {
+    max-width: 30ch;
+    font-family: var(--font-heading);
+    font-size: var(--text-statement);
+    font-weight: 700;
+    line-height: 1.25;
+    letter-spacing: -0.015em;
+  }
+
+  .more {
+    max-width: 34rem;
+    color: var(--color-fg-muted);
+  }
+
+  .facts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--space-lg);
-    max-width: 40rem;
-    font-size: clamp(1.125rem, 2.4vw, 1.375rem);
+    margin-top: var(--space-sm);
+    padding-top: var(--space-md);
+    border-top: 1px solid var(--color-border);
+  }
+
+  .facts dd {
+    display: grid;
+    margin-top: var(--space-sm);
+    line-height: 1.35;
+  }
+
+  .primary {
+    font-weight: 650;
+  }
+
+  .secondary {
+    font-size: 0.9375rem;
+    color: var(--color-fg-muted);
+  }
+
+  .groups {
+    border-top: 1px solid var(--color-border);
+  }
+
+  .group {
+    display: grid;
+    grid-template-columns: 7.5rem minmax(0, 1fr);
+    gap: var(--space-md);
+    align-items: baseline;
+    padding-block: 0.625rem;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .items {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--space-md);
+    font-weight: 600;
     line-height: 1.5;
+  }
+
+  .band-clip {
+    margin-top: var(--space-2xl);
+    overflow: hidden;
+  }
+
+  .band {
+    display: flex;
+    gap: 0.5em;
+    width: max-content;
+    font-family: var(--font-heading);
+    font-size: clamp(2.25rem, 5vw, 4rem);
+    font-weight: 850;
+    line-height: 1;
+    letter-spacing: -0.03em;
+    white-space: nowrap;
+    color: transparent;
+    -webkit-text-stroke: 1px var(--color-border);
+    transform: translateX(calc(-2% - var(--p, 0.5) * 30%));
+    will-change: transform;
+    user-select: none;
+  }
+
+  .band span:nth-child(5n + 2) {
+    -webkit-text-stroke: 1px var(--color-accent);
+  }
+
+  @media (min-width: 900px) {
+    .columns {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+      gap: var(--space-3xl);
+    }
   }
 </style>

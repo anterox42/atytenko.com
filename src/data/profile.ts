@@ -1,14 +1,15 @@
-export interface Stat {
-  value: string;
-  label: string;
+export interface Focus {
+  icon: 'message-square-text' | 'chart-column' | 'workflow';
+  title: string;
+  text: string;
 }
 
 export interface Job {
   company: string;
   period: string;
   domain: string;
+  art: 'estate' | 'forms' | 'vision' | 'finance';
   points: string[];
-  stats?: Stat[];
 }
 
 export interface SkillGroup {
@@ -45,6 +46,7 @@ export interface Profile {
   linkedin: Link;
   github: Link;
   about: string[];
+  now: Focus[];
   experience: Job[];
   skills: SkillGroup[];
   education: Degree[];
@@ -54,14 +56,14 @@ export interface Profile {
 
 export const profile: Profile = {
   name: 'Andrii Tytenko',
-  headline: 'Product Engineer (frontend + AI)',
+  headline: 'Senior product engineer, frontend and AI',
   location: 'Spain',
   countryCode: 'ES',
   siteUrl: 'https://atytenko.com',
   description:
-    'Andrii Tytenko, Product Engineer (frontend + AI) in Spain. React and TypeScript for fast public sites, data-heavy dashboards and AI features in the browser.',
+    'Andrii Tytenko, senior product engineer in Spain. Public sites and dashboards in React and TypeScript, AI chat and analysis, agent orchestration.',
   pitch:
-    'I build fast, SEO-driven public sites and data-heavy dashboards with React and TypeScript, and bring AI-driven features into the browser.',
+    'I build public sites and data-heavy dashboards with React and TypeScript. Now I build AI into a product: a chat bot and AI analysis. I also orchestrate AI agents.',
   email: 'me@atytenko.com',
   linkedin: {
     label: 'LinkedIn',
@@ -74,49 +76,54 @@ export const profile: Profile = {
     handle: 'anterox42',
   },
   about: [
-    'I am a senior engineer rooted in the frontend. React, TypeScript and JavaScript are my core, and I have delivered projects ranging from single-page apps to enterprise systems.',
-    'I work across the stack with Node.js when a feature needs it. I have led features and mentored junior developers, and my background also includes a business degree.',
+    'I am a senior frontend engineer. Since 2018 I have worked on a financial app, dashboards for AI, a media CRM, and a real estate platform.',
+    'I work across the stack with Node.js when a feature needs it. I have led features from first design to deployment and mentored junior developers.',
+  ],
+  now: [
+    { icon: 'message-square-text', title: 'AI chat', text: 'A text chat with an AI bot, inside the product.' },
+    { icon: 'chart-column', title: 'AI analysis', text: 'Analysis written by AI, inside the same product.' },
+    { icon: 'workflow', title: 'Software factory', text: 'AI agents that work together to build software.' },
   ],
   experience: [
     {
       company: 'BitStudios',
       period: '2023 to present',
       domain: 'Real estate e-commerce',
+      art: 'estate',
       points: [
-        'Led frontend development (React/Angular) for a major real estate platform: an SEO-driven, high-performance public site plus complex, data-heavy private dashboards.',
-        'Improved page load speed by 40%. Organic traffic doubled.',
-        'Engineered advanced, customizable UI components: interactive financial tables, drag-and-drop, WYSIWYG editors, Google Maps integrations.',
-      ],
-      stats: [
-        { value: '40%', label: 'faster page loads' },
-        { value: '2x', label: 'organic traffic' },
+        'Led frontend development in React and Angular: a public site built for search, plus data-heavy private dashboards.',
+        'Built configurable UI: interactive financial tables, drag-and-drop, WYSIWYG editors, Google Maps.',
+        'Now building AI into the product: a text chat with an AI bot and AI analysis.',
       ],
     },
     {
       company: 'GlobalLogic',
       period: '2021 to 2023',
-      domain: 'Media CRM',
+      domain: 'Enterprise media CRM',
+      art: 'forms',
       points: [
-        'Drove frontend development for an enterprise media CRM on a micro-frontend and BFF architecture.',
-        'Feature Lead for a core CRM module: designed a system for custom form templates from initial design through deployment.',
+        'Worked on the frontend of an enterprise media CRM built on micro-frontends and a backend-for-frontend layer.',
+        'Led a core CRM module, a system for custom form templates, from first design to deployment.',
       ],
     },
     {
       company: 'DeepX',
       period: '2019 to 2021',
       domain: 'Dashboards for AI',
+      art: 'vision',
       points: [
-        'Built multiple full-stack applications (React/Express.js) for high-performance multimedia and real-time data processing.',
-        'Integrated TensorFlow.js to deliver computer vision features, including AI-driven visual content augmentation and video streaming.',
+        'Built full-stack apps with React and Express.js for multimedia and real-time data processing.',
+        'Added computer vision with TensorFlow.js for visual content augmentation and video streaming.',
       ],
     },
     {
       company: 'WeDevelop',
       period: '2018 to 2019',
-      domain: 'Finance and other',
+      domain: 'Finance and websites',
+      art: 'finance',
       points: [
-        'Helped build features for a data-heavy financial application with React and Redux.',
-        'Delivered fast, responsive websites from scratch with Next.js and CSS frameworks.',
+        'Built features for a data-heavy financial app with React and Redux.',
+        'Built fast, responsive websites from scratch with Next.js.',
       ],
     },
   ],
@@ -128,6 +135,10 @@ export const profile: Profile = {
     {
       title: 'Backend and APIs',
       items: ['Node.js', 'Express', 'NestJS', 'REST', 'GraphQL'],
+    },
+    {
+      title: 'AI',
+      items: ['AI chat', 'AI analysis', 'Agent orchestration', 'TensorFlow.js', 'Computer vision'],
     },
     {
       title: 'Tooling',
@@ -154,5 +165,5 @@ export const profile: Profile = {
     { name: 'Ukrainian', level: 'Native' },
     { name: 'English', level: 'Advanced, C1' },
   ],
-  contactLine: 'If you want to talk about a product or an idea, write to me.',
+  contactLine: 'Write to me about a product or an idea.',
 };

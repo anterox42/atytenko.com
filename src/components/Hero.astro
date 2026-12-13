@@ -1,67 +1,513 @@
 ---
+import { Image } from 'astro:assets';
 import Icon from './Icon.astro';
+import portrait from '../assets/andrii-tytenko.jpg';
 import { profile } from '../data/profile';
+
+const words = profile.name.split(' ');
 ---
 
-<section class="hero" aria-labelledby="hero-title">
-  <div class="container">
-    <p class="headline">{profile.headline}</p>
-    <h1 id="hero-title">{profile.name}</h1>
-    <p class="pitch">{profile.pitch}</p>
-    <div class="actions">
-      <a class="btn btn-primary" href={`mailto:${profile.email}`}>
-        <Icon name="mail" />
-        Email me
-      </a>
-      <a class="btn btn-secondary" href={profile.linkedin.href} rel="me noopener" target="_blank">
-        <Icon name="linkedin" />
-        {profile.linkedin.label}
-        <span class="visually-hidden">(opens in a new tab)</span>
-      </a>
-      <a class="btn btn-secondary" href={profile.github.href} rel="me noopener" target="_blank">
-        <Icon name="github" />
-        {profile.github.label}
-        <span class="visually-hidden">(opens in a new tab)</span>
-      </a>
+<section class="panel hero" aria-labelledby="hero-title" data-panel data-hero>
+  <div class="container panel-body frame">
+    <div class="intro">
+      <p class="label role">
+        <span>{profile.headline}</span>
+        <span class="place"><Icon name="map-pin" size={14} />{profile.location}</span>
+      </p>
+      <h1 id="hero-title">
+        {
+          words.map((word, index) => (
+            <>
+              <span class="word">{word}</span>
+              {index < words.length - 1 && ' '}
+            </>
+          ))
+        }
+      </h1>
+      <p class="label hint" aria-hidden="true"><Icon name="mouse-pointer" size={14} />Hover my name</p>
+      <p class="pitch">{profile.pitch}</p>
+      <div class="actions">
+        <a class="btn btn-primary" href={`mailto:${profile.email}`}>
+          <Icon name="mail" />
+          Email me
+        </a>
+        <a class="btn btn-secondary" href={profile.linkedin.href} rel="me noopener" target="_blank">
+          <Icon name="linkedin" />
+          {profile.linkedin.label}
+          <span class="visually-hidden">(opens in a new tab)</span>
+        </a>
+        <a class="btn btn-secondary" href={profile.github.href} rel="me noopener" target="_blank">
+          <Icon name="github" />
+          {profile.github.label}
+          <span class="visually-hidden">(opens in a new tab)</span>
+        </a>
+      </div>
     </div>
-    <dl class="meta">
-      <div>
-        <dt>Location</dt>
-        <dd><Icon name="map-pin" size={18} />{profile.location}</dd>
-      </div>
-      <div>
-        <dt>Email</dt>
-        <dd><a href={`mailto:${profile.email}`}>{profile.email}</a></dd>
-      </div>
-    </dl>
+
+    <figure class="portrait">
+      <Image
+        src={portrait}
+        alt={`Portrait of ${profile.name}`}
+        widths={[240, 480, 760]}
+        sizes="(min-width: 768px) 24rem, 6rem"
+        width={760}
+        height={760}
+        quality={80}
+        loading="eager"
+        fetchpriority="high"
+      />
+    </figure>
+
+    <div class="now">
+      <h2 class="label">Now building</h2>
+      <ul role="list" class="now-list">
+        {
+          profile.now.map((item) => (
+            <li>
+              <Icon name={item.icon} size={22} />
+              <div>
+                <h3>{item.title}</h3>
+                <p>{item.text}</p>
+              </div>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
   </div>
+  <canvas class="overlay" aria-hidden="true"></canvas>
 </section>
 
-<style>
-  .hero {
-    padding-block: var(--space-3xl) var(--space-2xl);
+<script>
+  // When the pointer comes near the name, the letters there thin out (the font's weight axis) and one
+  // orange tracking frame, as in a computer-vision demo, locks onto the nearest letter and shows its live
+  // weight. Away from the name there is no frame. The h1 is plain server-rendered text; this only enhances
+  // it after the fonts are ready, and does nothing under reduced motion.
+  interface Glyph {
+    el: HTMLElement;
+    char: string;
+    x: number;
+    y: number;
+    w: number;
+    h: number;
+    t: number;
+    slack: number;
+    weight: number;
   }
 
-  .headline {
-    font-size: 0.875rem;
-    font-weight: 500;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--color-fg-muted);
+  interface Box {
+    left: number;
+    top: number;
+    right: number;
+    bottom: number;
+  }
+
+  const HEAVY = 850;
+  const LIGHT = 220;
+  const SWEEP = 3600;
+  const SWEEP_PAUSE = 6000;
+
+  const hero = document.querySelector<HTMLElement>('[data-hero]');
+  const title = hero?.querySelector<HTMLElement>('h1');
+  const canvas = hero?.querySelector<HTMLCanvasElement>('canvas');
+  const context = canvas?.getContext('2d');
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  function init(hero: HTMLElement, title: HTMLElement, canvas: HTMLCanvasElement, ctx: CanvasRenderingContext2D) {
+    const fontSize = parseFloat(getComputedStyle(title).fontSize);
+    const family = getComputedStyle(title).fontFamily;
+    const probe = document.createElement('canvas').getContext('2d');
+    const advance = (char: string, weight: number) => {
+      if (!probe) return 0;
+      probe.font = `${weight} 100px ${family}`;
+      return probe.measureText(char).width / 100;
+    };
+
+    // Split each word into fixed-width letter boxes. The widths come from the kerned text as laid out,
+    // so nothing moves when the spans replace it.
+    const glyphs: Glyph[] = [];
+    const range = document.createRange();
+    title.querySelectorAll<HTMLElement>('.word').forEach((word) => {
+      const node = word.firstChild;
+      if (!node || node.nodeType !== Node.TEXT_NODE) return;
+      const text = node.textContent ?? '';
+      const widths = [...text].map((_, index) => {
+        range.setStart(node, index);
+        range.setEnd(node, index + 1);
+        return range.getBoundingClientRect().width / fontSize;
+      });
+      word.textContent = '';
+      [...text].forEach((char, index) => {
+        const el = document.createElement('span');
+        el.className = 'glyph';
+        el.textContent = char;
+        el.style.width = `${widths[index].toFixed(4)}em`;
+        word.append(el);
+        glyphs.push({
+          el,
+          char,
+          x: 0,
+          y: 0,
+          w: 0,
+          h: 0,
+          t: 0,
+          // Half of what the letter loses in width when it thins, in em: keeps it centred in its box.
+          slack: (advance(char, HEAVY) - advance(char, LIGHT)) / 2,
+          weight: HEAVY,
+        });
+      });
+    });
+    title.setAttribute('aria-label', title.dataset.label ?? '');
+    title.querySelectorAll('.word').forEach((word) => word.setAttribute('aria-hidden', 'true'));
+
+    let width = 0;
+    let height = 0;
+    let size = fontSize;
+    let name: Box = { left: 0, top: 0, right: 0, bottom: 0 };
+    const colors = { accent: '', muted: '' };
+
+    const measure = () => {
+      const bounds = hero.getBoundingClientRect();
+      const ratio = Math.min(window.devicePixelRatio || 1, 2);
+      width = bounds.width;
+      height = bounds.height;
+      canvas.width = Math.round(width * ratio);
+      canvas.height = Math.round(height * ratio);
+      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+      size = parseFloat(getComputedStyle(title).fontSize);
+      for (const glyph of glyphs) {
+        const rect = glyph.el.getBoundingClientRect();
+        // The letter box, without the shift applied while it is thin.
+        glyph.x = rect.left - bounds.left - glyph.slack * glyph.t * size;
+        glyph.y = rect.top - bounds.top;
+        glyph.w = rect.width;
+        glyph.h = rect.height;
+      }
+      const heading = title.getBoundingClientRect();
+      name = {
+        left: heading.left - bounds.left,
+        top: heading.top - bounds.top,
+        right: heading.right - bounds.left,
+        bottom: heading.bottom - bounds.top,
+      };
+      const style = getComputedStyle(hero);
+      colors.accent = style.getPropertyValue('--color-accent').trim();
+      colors.muted = style.getPropertyValue('--color-fg-muted').trim();
+    };
+
+    const pointer = { x: 0, y: 0, inside: false };
+    // Without a pointer to follow, the scan repeats now and then; with one it plays once as a demo.
+    const repeats = window.matchMedia('(hover: hover) and (pointer: fine)').matches ? 1 : Infinity;
+    const frameBox = { left: 0, top: 0, right: 0, bottom: 0, alpha: 0, placed: false };
+    let visible = true;
+    let stopped = false;
+    let frame = 0;
+    let timer = 0;
+    let previous = 0;
+    let discovered = false;
+    const sweepStart = performance.now() + 900;
+
+    // The scan: a virtual pointer that walks through the letters in reading order.
+    const sweepPoint = (now: number) => {
+      const elapsed = now - sweepStart;
+      if (elapsed < 0 || glyphs.length < 2) return null;
+      if (Math.floor(elapsed / (SWEEP + SWEEP_PAUSE)) >= repeats) return null;
+      const within = elapsed % (SWEEP + SWEEP_PAUSE);
+      if (within > SWEEP) return null;
+      const position = (within / SWEEP) * (glyphs.length - 1);
+      const index = Math.min(glyphs.length - 2, Math.floor(position));
+      const a = glyphs[index];
+      const b = glyphs[index + 1];
+      // Do not interpolate across a line break; jump to the next line instead.
+      const sameLine = Math.abs(a.y - b.y) < a.h / 2;
+      const mix = sameLine ? position - index : Math.round(position - index);
+      return {
+        x: a.x + a.w / 2 + (b.x + b.w / 2 - a.x - a.w / 2) * mix,
+        y: a.y + a.h / 2 + (b.y + b.h / 2 - a.y - a.h / 2) * mix,
+      };
+    };
+
+    // Milliseconds until the next scan starts, or null when no scan is left.
+    const nextSweepIn = (now: number) => {
+      const elapsed = now - sweepStart;
+      if (elapsed < 0) return -elapsed;
+      const done = Math.floor(elapsed / (SWEEP + SWEEP_PAUSE)) + 1;
+      return done >= repeats ? null : done * (SWEEP + SWEEP_PAUSE) - elapsed;
+    };
+
+    const corner = (x: number, y: number, dx: number, dy: number, length: number) => {
+      ctx.moveTo(x + dx * length, y);
+      ctx.lineTo(x, y);
+      ctx.lineTo(x, y + dy * length);
+    };
+
+    const draw = (now: number) => {
+      frame = 0;
+      if (stopped) return;
+      const delta = Math.min(64, now - previous);
+      previous = now;
+
+      // The pointer counts only around the name; elsewhere the page behaves like any other page.
+      const margin = size * 0.9;
+      const near =
+        pointer.inside &&
+        pointer.x > name.left - margin &&
+        pointer.x < name.right + margin &&
+        pointer.y > name.top - margin &&
+        pointer.y < name.bottom + margin;
+      const focus = near ? pointer : pointer.inside ? null : sweepPoint(now);
+      const sigma = size * 0.62;
+      const ease = 1 - Math.exp(-delta / 110);
+
+      ctx.clearRect(0, 0, width, height);
+
+      // A dot grid that shows only around the focus point.
+      if (focus) {
+        const step = 24;
+        const reach = size * 2.2;
+        ctx.fillStyle = colors.muted;
+        for (let gx = Math.ceil((focus.x - reach) / step) * step; gx <= focus.x + reach; gx += step) {
+          for (let gy = Math.ceil((focus.y - reach) / step) * step; gy <= focus.y + reach; gy += step) {
+            const distance = Math.hypot(gx - focus.x, gy - focus.y);
+            const alpha = 0.45 * Math.exp(-(distance * distance) / (2 * (reach / 2.2) ** 2));
+            if (alpha < 0.03) continue;
+            ctx.globalAlpha = alpha;
+            ctx.fillRect(gx - 0.75, gy - 0.75, 1.5, 1.5);
+          }
+        }
+      }
+
+      let strongest: Glyph | null = null;
+      let moving = false;
+
+      for (const glyph of glyphs) {
+        let target = 0;
+        if (focus) {
+          const distance = Math.hypot(focus.x - (glyph.x + glyph.w / 2), focus.y - (glyph.y + glyph.h / 2));
+          target = Math.exp(-(distance * distance) / (2 * sigma * sigma));
+        }
+        glyph.t += (target - glyph.t) * ease;
+        if (glyph.t < 0.002) glyph.t = 0;
+        if (glyph.t > 0) moving = true;
+
+        const weight = Math.round(HEAVY - (HEAVY - LIGHT) * glyph.t);
+        if (Math.abs(weight - glyph.weight) >= 2 || (glyph.t === 0 && glyph.weight !== HEAVY)) {
+          glyph.weight = weight;
+          glyph.el.style.fontVariationSettings = `'wght' ${weight}`;
+          glyph.el.style.transform = `translateX(${(glyph.slack * glyph.t).toFixed(4)}em)`;
+        }
+        if (!strongest || glyph.t > strongest.t) strongest = glyph;
+      }
+
+      // The frame: on the nearest letter while one is in focus; it fades out when none is.
+      const locked = strongest && strongest.t > 0.35 ? strongest : null;
+      if (locked && near && !discovered) {
+        discovered = true;
+        hero.classList.add('is-discovered');
+      }
+      frameBox.alpha += ((locked ? 1 : 0) - frameBox.alpha) * ease;
+      if (locked) {
+        const goal: Box = {
+          left: locked.x - 4,
+          top: locked.y + locked.h * 0.02,
+          right: locked.x + locked.w + 3,
+          bottom: locked.y + locked.h * 1.02,
+        };
+        // It eases between letters, and appears in place the first time.
+        const follow = frameBox.placed ? 1 - Math.exp(-delta / 70) : 1;
+        frameBox.left += (goal.left - frameBox.left) * follow;
+        frameBox.top += (goal.top - frameBox.top) * follow;
+        frameBox.right += (goal.right - frameBox.right) * follow;
+        frameBox.bottom += (goal.bottom - frameBox.bottom) * follow;
+        frameBox.placed = true;
+      }
+      if (frameBox.alpha > 0.02) {
+        const length = Math.min(12, (frameBox.right - frameBox.left) / 3);
+        ctx.globalAlpha = frameBox.alpha;
+        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = colors.accent;
+        ctx.beginPath();
+        corner(frameBox.left, frameBox.top, 1, 1, length);
+        corner(frameBox.right, frameBox.top, -1, 1, length);
+        corner(frameBox.left, frameBox.bottom, 1, -1, length);
+        corner(frameBox.right, frameBox.bottom, -1, -1, length);
+        ctx.stroke();
+        if (locked && size > 60) {
+          ctx.font = '500 11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+          ctx.textBaseline = 'bottom';
+          ctx.fillStyle = colors.muted;
+          ctx.fillText(`${locked.char}  wght ${locked.weight}`, frameBox.left, frameBox.top - 6);
+        }
+        moving = true;
+      } else {
+        frameBox.placed = false;
+      }
+      ctx.globalAlpha = 1;
+
+      // Keep drawing while something moves; otherwise sleep until the pointer or the next scan.
+      if (focus || moving) {
+        schedule();
+        return;
+      }
+      const wait = pointer.inside ? null : nextSweepIn(now);
+      if (wait !== null) {
+        window.clearTimeout(timer);
+        timer = window.setTimeout(schedule, wait);
+      }
+    };
+
+    const schedule = () => {
+      // A hero that the next sheet has covered does not animate (motion.ts sets data-covered).
+      if (frame || stopped || !visible || document.hidden) return;
+      if (hero.hasAttribute('data-covered')) {
+        window.clearTimeout(timer);
+        timer = window.setTimeout(schedule, 2000);
+        return;
+      }
+      previous = performance.now();
+      frame = requestAnimationFrame(draw);
+    };
+
+    hero.addEventListener(
+      'pointermove',
+      (event) => {
+        if (event.pointerType === 'touch') return;
+        const bounds = hero.getBoundingClientRect();
+        pointer.x = event.clientX - bounds.left;
+        pointer.y = event.clientY - bounds.top;
+        pointer.inside = true;
+        // The portrait leans a few pixels away from the pointer.
+        hero.style.setProperty('--px', (pointer.x / bounds.width - 0.5).toFixed(3));
+        hero.style.setProperty('--py', (pointer.y / bounds.height - 0.5).toFixed(3));
+        schedule();
+      },
+      { passive: true },
+    );
+    hero.addEventListener('pointerleave', () => {
+      pointer.inside = false;
+      hero.style.setProperty('--px', '0');
+      hero.style.setProperty('--py', '0');
+      schedule();
+    });
+    document.addEventListener('visibilitychange', schedule);
+    new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      schedule();
+    }).observe(hero);
+    new ResizeObserver(() => {
+      measure();
+      schedule();
+    }).observe(hero);
+
+    // Reduced motion turned on mid-visit: stop and put the name back to its resting state.
+    reduced.addEventListener('change', () => {
+      if (!reduced.matches) return;
+      stopped = true;
+      cancelAnimationFrame(frame);
+      window.clearTimeout(timer);
+      ctx.clearRect(0, 0, width, height);
+      for (const glyph of glyphs) {
+        glyph.el.style.fontVariationSettings = '';
+        glyph.el.style.transform = '';
+      }
+    });
+
+    hero.classList.add('is-live');
+    measure();
+    schedule();
+  }
+
+  if (hero && title && canvas && context && !reduced.matches) {
+    title.dataset.label = title.textContent?.replace(/\s+/g, ' ').trim() ?? '';
+    const begin = () => init(hero, title, canvas, context);
+    // Wait for the variable font, so the letter widths are measured on the final glyphs.
+    (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => requestAnimationFrame(begin));
+  }
+</script>
+
+<style>
+  .overlay {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  /* Phones: role, small portrait in the corner, name, pitch, actions, then the "now" list. */
+  .frame {
+    position: relative;
+    display: grid;
+    grid-template-areas:
+      'intro'
+      'now';
+    gap: var(--space-xl);
+    padding-block: var(--space-xl) var(--space-2xl);
+  }
+
+  .intro {
+    grid-area: intro;
+    display: grid;
+    gap: var(--space-md);
+    justify-items: start;
+  }
+
+  .role {
+    display: grid;
+    gap: var(--space-xs);
+    min-height: 5.5rem;
+    align-content: end;
+    padding-right: 6.5rem;
+  }
+
+  .place {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-xs);
   }
 
   h1 {
-    margin-top: var(--space-md);
-    font-size: clamp(3rem, 13vw, 9rem);
+    font-size: clamp(2.25rem, 12.4vw, 5.75rem);
     font-weight: 850;
-    line-height: 0.92;
+    line-height: 0.95;
     letter-spacing: -0.035em;
+    white-space: nowrap;
+  }
+
+  .word {
+    display: inline-block;
+  }
+
+  h1 :global(.glyph) {
+    display: inline-block;
+    letter-spacing: 0;
+    white-space: pre;
+    will-change: transform;
+  }
+
+  /* The hint exists only where there is a pointer and the script is running; it fades after first use. */
+  .hint {
+    display: none;
+    align-items: center;
+    gap: var(--space-xs);
+    margin-top: calc(-1 * var(--space-sm));
+    color: var(--color-accent);
+    transition: opacity 400ms ease;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .hero:global(.is-live) .hint {
+      display: inline-flex;
+    }
+  }
+
+  .hero:global(.is-discovered) .hint {
+    opacity: 0;
   }
 
   .pitch {
-    margin-top: var(--space-xl);
-    max-width: 34ch;
-    font-size: clamp(1.25rem, 3.4vw, 1.75rem);
+    max-width: 36rem;
+    font-size: var(--text-statement);
     line-height: 1.35;
   }
 
@@ -69,65 +515,114 @@ import { profile } from '../data/profile';
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-sm);
-    margin-top: var(--space-xl);
+    margin-top: var(--space-xs);
   }
 
-  .meta {
+  /* The portrait: greyscale on a paper-coloured card, so the white studio background joins the palette. */
+  .portrait {
+    --offset: 0.375rem;
+    position: absolute;
+    top: var(--space-xl);
+    right: calc(var(--gutter) + var(--offset));
+    width: 5.5rem;
+    aspect-ratio: 1;
+    background: var(--color-paper);
+  }
+
+  /* An accent outline set off behind the card; it drifts a little against the pointer. */
+  .portrait::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border: 1.5px solid var(--color-accent);
+    transform: translate(
+      calc(var(--offset) + var(--px, 0) * 12px),
+      calc(var(--offset) + var(--py, 0) * 12px)
+    );
+    transition: transform 500ms var(--ease-out);
+  }
+
+  .portrait :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: grayscale(1) contrast(1.05);
+    mix-blend-mode: multiply;
+  }
+
+  .now {
+    grid-area: now;
     display: grid;
-    margin-top: var(--space-3xl);
-    border: 1px solid var(--color-border);
-  }
-
-  .meta > div {
-    padding: var(--space-md);
-  }
-
-  .meta > div + div {
+    gap: var(--space-md);
+    padding-top: var(--space-lg);
     border-top: 1px solid var(--color-border);
   }
 
-  dt {
-    font-size: 0.8125rem;
-    font-weight: 500;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--color-fg-muted);
+  .now-list {
+    display: grid;
+    gap: var(--space-md);
   }
 
-  dd {
-    display: flex;
-    align-items: center;
-    gap: var(--space-sm);
-    margin-top: var(--space-xs);
-    font-weight: 500;
+  .now-list li {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--space-md);
+    align-items: start;
   }
 
-  dd a {
-    display: inline-flex;
-    align-items: center;
-    min-height: 2.75rem;
-    margin-block: calc(-1 * var(--space-sm));
-    text-decoration-thickness: 1px;
-    text-underline-offset: 0.25em;
-    transition: color var(--duration) ease;
-  }
-
-  dd a:hover {
+  .now-list :global(svg) {
+    margin-top: 0.125rem;
     color: var(--color-accent);
   }
 
+  .now-list h3 {
+    font-size: 1.0625rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+
+  .now-list p {
+    font-size: 0.9375rem;
+    line-height: 1.4;
+    color: var(--color-fg-muted);
+  }
+
   @media (min-width: 768px) {
-    .hero {
-      padding-block: var(--space-4xl) var(--space-3xl);
+    .frame {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      grid-template-areas:
+        'intro portrait'
+        'now now';
+      align-items: center;
+      gap: var(--space-2xl) var(--space-xl);
     }
 
-    .meta {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+    .role {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs) var(--space-md);
+      min-height: 0;
+      padding-right: 0;
     }
 
-    .meta > div + div {
-      border-top: 0;
-      border-left: 1px solid var(--color-border);
+    h1 {
+      font-size: min(6.3vw, 5.75rem);
+    }
+
+    .portrait {
+      position: relative;
+      inset: auto;
+      grid-area: portrait;
+      --offset: 1rem;
+      justify-self: end;
+      width: min(100% - var(--offset), 23rem);
+      margin-right: var(--offset);
+    }
+
+    .now-list {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-xl);
     }
   }
 </style>
